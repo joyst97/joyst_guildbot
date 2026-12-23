@@ -1,10 +1,11 @@
-"""Joyst Corporation — 24/7 Web Control Panel for Python 3.11 Engine."""
+"""Joyst Corporation — Pro Web Control Panel for Python 3.11 Engine."""
 import json
 import os
+import secrets
 import sys
 from pathlib import Path
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, redirect, render_template, request, session, url_for
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -24,23 +25,48 @@ import android_engine  # noqa: E402
 PANEL_PIN = os.environ.get("PANEL_PIN", "").strip()
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
 
 
-def _check_pin():
+def _is_authed() -> bool:
     if not PANEL_PIN:
+        return True
+    if session.get("joyst_auth") is True:
         return True
     return request.headers.get("X-Panel-Pin", "").strip() == PANEL_PIN
 
 
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if not PANEL_PIN or _is_authed():
+        return redirect(url_for("index"))
+    error = ""
+    if request.method == "POST":
+        pin = (request.form.get("pin") or "").strip()
+        if pin == PANEL_PIN:
+            session["joyst_auth"] = True
+            return redirect(url_for("index"))
+        error = "Invalid Access PIN. Please try again."
+    return render_template("login.html", error=error)
+
+
+@app.post("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
+
 @app.get("/")
 def index():
-    return render_template("index.html", pin_required=bool(PANEL_PIN))
+    if not _is_authed():
+        return redirect(url_for("login"))
+    return render_template("index.html", auth_enabled=bool(PANEL_PIN))
 
 
 @app.get("/api/state")
 def api_state():
-    if not _check_pin():
-        return jsonify({"ok": False, "error": "Invalid PIN"}), 401
+    if not _is_authed():
+        return jsonify({"ok": False, "error": "Unauthorized"}), 401
     try:
         st = json.loads(android_engine.status_json())
     except Exception:
@@ -50,7 +76,7 @@ def api_state():
     except Exception:
         accs = []
     try:
-        logs = json.loads(android_engine.logs_json(0, 80)).get("logs", [])
+        logs = json.loads(android_engine.logs_json(0, 100)).get("logs", [])
     except Exception:
         logs = []
     st["accounts"] = accs
@@ -61,8 +87,8 @@ def api_state():
 
 @app.post("/api/create")
 def api_create():
-    if not _check_pin():
-        return jsonify({"ok": False, "error": "Invalid PIN"}), 401
+    if not _is_authed():
+        return jsonify({"ok": False, "error": "Unauthorized"}), 401
     body = request.get_json(silent=True) or {}
     guild_id = str(body.get("guild_id", "")).strip()
     region = str(body.get("region", "IND")).strip() or "IND"
@@ -72,8 +98,8 @@ def api_create():
 
 @app.post("/api/start")
 def api_start():
-    if not _check_pin():
-        return jsonify({"ok": False, "error": "Invalid PIN"}), 401
+    if not _is_authed():
+        return jsonify({"ok": False, "error": "Unauthorized"}), 401
     body = request.get_json(silent=True) or {}
     guild_id = str(body.get("guild_id", "")).strip()
     region = str(body.get("region", "IND")).strip() or "IND"
@@ -83,24 +109,24 @@ def api_start():
 
 @app.post("/api/stop")
 def api_stop():
-    if not _check_pin():
-        return jsonify({"ok": False, "error": "Invalid PIN"}), 401
+    if not _is_authed():
+        return jsonify({"ok": False, "error": "Unauthorized"}), 401
     android_engine.stop()
     return jsonify({"ok": True})
 
 
 @app.post("/api/purge")
 def api_purge():
-    if not _check_pin():
-        return jsonify({"ok": False, "error": "Invalid PIN"}), 401
+    if not _is_authed():
+        return jsonify({"ok": False, "error": "Unauthorized"}), 401
     android_engine.delete_all_bots()
     return jsonify({"ok": True})
 
 
 @app.post("/api/clear_logs")
 def api_clear_logs():
-    if not _check_pin():
-        return jsonify({"ok": False, "error": "Invalid PIN"}), 401
+    if not _is_authed():
+        return jsonify({"ok": False, "error": "Unauthorized"}), 401
     android_engine.clear_logs()
     return jsonify({"ok": True})
 
