@@ -1,0 +1,11 @@
+flask>=3.0.0
+gunicorn>=21.2.0
+httpx
+requests
+PySocks
+urllib3
+aiohttp
+google-play-scraper
+pycryptodome
+protobuf==7.36.2
+protobuf-decoder

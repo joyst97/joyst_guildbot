@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JOYST CORP — Web Control Panel</title>
+<style>
+  :root {
+    --bg: #040406; --card: #0c0608; --card2: #15080c;
+    --border: #450a14; --red: #ff1e38; --glow: rgba(255,30,56,.25);
+    --text: #f7eef0; --muted: #b09399; --green: #4ade80; --amber: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: radial-gradient(circle at 50% -10%, #3a0712 0%, #090305 45%, #030304 100%);
+    color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex; justify-content: center; padding: 16px;
+  }
+  .shell { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 12px; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); background: rgba(12,6,8,.9);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand img { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--red); object-fit: cover; }
+  .title { font-size: 15px; font-weight: 900; letter-spacing: .12em; color: #fff; }
+  .sub { font-size: 9px; font-weight: 800; letter-spacing: .16em; color: var(--red); }
+  .pill { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card2); font-size: 10px; font-weight: 800; color: var(--red); }
+  .pill.live { border-color: #166534; color: var(--green); }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .tab {
+    padding: 9px 4px; border-radius: 10px; border: 1px solid var(--border); background: var(--card);
+    color: var(--muted); font-size: 10px; font-weight: 800; cursor: pointer;
+  }
+  .tab.active { color: var(--red); background: rgba(255,30,56,.14); border-color: var(--red); }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .mini { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+  .lbl { font-size: 9px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
+  .val { font-size: 18px; font-weight: 900; color: var(--red); margin-top: 2px; }
+  .input, .select {
+    width: 100%; background: #050203; color: #fff; border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; font-size: 14px; font-weight: 700; margin: 5px 0 10px 0; outline: none;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .btn {
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 11px; font-weight: 900;
+    color: #fff; background: #14070b; cursor: pointer;
+  }
+  .btn-primary { background: linear-gradient(135deg, #ff1e38, #b90522); border-color: #ff4d63; }
+  .err { display: none; border: 1px solid var(--red); background: rgba(127,29,29,.25); color: #fecaca; padding: 10px; border-radius: 10px; font-size: 11px; margin-bottom: 12px; }
+  .err.show { display: block; }
+  .console { background: #030203; border: 1px solid var(--border); border-radius: 10px; padding: 10px; height: 320px; overflow-y: auto; font-family: monospace; font-size: 11px; }
+  .bot-row { display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 8px; background: #060304; border: 1px solid #2b0910; margin-bottom: 6px; font-family: monospace; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <div class="brand">
+      <img src="/static/joyst_logo.png" alt="Joyst" />
+      <div>
+        <div class="title">JOYST CORP</div>
+        <div class="sub">GUILD BOT WEB PANEL</div>
+      </div>
+    </div>
+    <div id="pill" class="pill">READY</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="go('command', this)">COMMAND</button>
+    <button class="tab" onclick="go('bots', this)">BOTS</button>
+    <button class="tab" onclick="go('stats', this)">STATS</button>
+    <button class="tab" onclick="go('console', this)">CONSOLE</button>
+  </div>
+
+  <div id="err" class="err"></div>
+
+  <div id="scr-command" class="screen active">
+    <div class="strip">
+      <div class="mini"><div class="lbl">BOTS</div><div id="c-acc" class="val">0</div></div>
+      <div class="mini"><div class="lbl">ONLINE</div><div id="c-on" class="val">0</div></div>
+      <div class="mini"><div class="lbl">GROUPS</div><div id="c-grp" class="val">0</div></div>
+    </div>
+    <div class="card">
+      <div class="lbl">GUILD ID</div>
+      <input id="guild" class="input" value="3052698628" />
+      <div class="lbl">SERVER REGION</div>
+      <select id="region" class="select">
+        <option value="IND">IND — India</option><option value="BD">BD — Bangladesh</option>
+        <option value="PK">PK — Pakistan</option><option value="SG">SG — Singapore</option>
+        <option value="BR">BR — Brazil</option><option value="ID">ID — Indonesia</option>
+        <option value="ME">ME — Middle East</option><option value="NA">NA — North America</option>
+      </select>
+      <div class="grid2">
+        <button class="btn btn-primary" onclick="post('/api/create')">CREATE BOTS</button>
+        <button class="btn" onclick="post('/api/start')">START SQUAD</button>
+        <button class="btn" onclick="post('/api/stop')">STOP SQUAD</button>
+        <button class="btn" onclick="post('/api/purge')">PURGE BOTS</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="scr-bots" class="screen">
+    <div class="card" id="bots-list">No bots created yet.</div>
+  </div>
+
+  <div id="scr-stats" class="screen">
+    <div class="grid2">
+      <div class="mini"><div class="lbl">ACCOUNTS</div><div id="s-acc" class="val">0</div></div>
+      <div class="mini"><div class="lbl">ONLINE</div><div id="s-on" class="val">0</div></div>
+      <div class="mini"><div class="lbl">MATCHES STARTED</div><div id="s-st" class="val">0</div></div>
+      <div class="mini"><div class="lbl">COMPLETED</div><div id="s-done" class="val">0</div></div>
+    </div>
+  </div>
+
+  <div id="scr-console" class="screen">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span class="lbl">SYSTEM CONSOLE</span>
+        <span class="lbl" style="color:var(--red);cursor:pointer;" onclick="post('/api/clear_logs')">CLEAR</span>
+      </div>
+      <div id="logs" class="console"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const pinRequired = {{ 'true' if pin_required else 'false' }};
+  let pin = localStorage.getItem('joyst_pin') || '';
+  if (pinRequired && !pin) {
+    pin = prompt('Enter Panel PIN:') || '';
+    localStorage.setItem('joyst_pin', pin);
+  }
+  function headers() {
+    const h = { 'Content-Type': 'application/json' };
+    if (pin) h['X-Panel-Pin'] = pin;
+    return h;
+  }
+  function go(name, btn) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('scr-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+  async function post(url) {
+    await fetch(url, {
+      method: 'POST', headers: headers(),
+      body: JSON.stringify({ guild_id: document.getElementById('guild').value.trim(), region: document.getElementById('region').value })
+    });
+    poll();
+  }
+  async function poll() {
+    try {
+      const res = await fetch('/api/state', { headers: headers() });
+      const st = await res.json();
+      const pill = document.getElementById('pill');
+      pill.textContent = st.running ? 'RUNNING' : 'READY';
+      pill.classList.toggle('live', !!st.running);
+      document.getElementById('c-acc').textContent = st.account_count || 0;
+      document.getElementById('c-on').textContent = st.online || 0;
+      document.getElementById('c-grp').textContent = st.groups_created || 0;
+      document.getElementById('s-acc').textContent = st.account_count || 0;
+      document.getElementById('s-on').textContent = st.online || 0;
+      document.getElementById('s-st').textContent = st.matches_started || 0;
+      document.getElementById('s-done').textContent = st.matches_completed || 0;
+      const err = document.getElementById('err');
+      if (st.last_error) { err.textContent = st.last_error; err.classList.add('show'); } else { err.classList.remove('show'); }
+      const bl = document.getElementById('bots-list');
+      bl.innerHTML = (st.accounts && st.accounts.length) ? st.accounts.map(a => `<div class="bot-row"><span>${a}</span><span style="color:var(--red)">ACTIVE</span></div>`).join('') : 'No bots created yet.';
+      const lg = document.getElementById('logs');
+      lg.innerHTML = (st.logs || []).map(l => `<div>${l.replace(/</g,'&lt;')}</div>`).join('');
+      lg.scrollTop = lg.scrollHeight;
+    } catch (e) {}
+  }
+  setInterval(poll, 1500);
+  poll();
+</script>
+</body>
+</html>
