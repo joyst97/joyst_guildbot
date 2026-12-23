@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JOYST CORPORATION — Sign In</title>
+<style>
+  :root {
+    --bg: #040406;
+    --card: #0c0608;
+    --border: #450a14;
+    --red: #ff1e38;
+    --red2: #b90522;
+    --glow: rgba(255, 30, 56, 0.28);
+    --text: #f7eef0;
+    --muted: #b09399;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: radial-gradient(circle at 50% 15%, #3d0612 0%, #0b0406 45%, #030304 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .login-card {
+    width: 100%; max-width: 400px;
+    background: linear-gradient(180deg, rgba(20, 8, 12, 0.96) 0%, rgba(9, 4, 6, 0.98) 100%);
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 34px 28px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 40px rgba(255, 30, 56, 0.12);
+    text-align: center;
+  }
+  .logo-wrap {
+    width: 76px; height: 76px; margin: 0 auto 16px auto;
+    border-radius: 18px; border: 1.5px solid var(--red);
+    box-shadow: 0 0 24px var(--glow); overflow: hidden;
+  }
+  .logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+  .brand-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.22em; color: var(--red); }
+  h1 { margin: 6px 0 4px 0; font-size: 22px; font-weight: 900; letter-spacing: 0.08em; color: #fff; }
+  .sub { font-size: 12px; color: var(--muted); margin-bottom: 24px; }
+  .field { text-align: left; margin-bottom: 16px; }
+  .field label { display: block; font-size: 10px; font-weight: 800; letter-spacing: 0.14em; color: var(--muted); margin-bottom: 7px; }
+  .input-wrap { position: relative; }
+  .input-wrap input {
+    width: 100%; background: #050203; color: #fff;
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 13px 44px 13px 14px; font-size: 15px; font-weight: 700; letter-spacing: 0.12em;
+    outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .input-wrap input:focus { border-color: var(--red); box-shadow: 0 0 0 3px var(--glow); }
+  .toggle-btn {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 700;
+  }
+  .err {
+    background: rgba(127, 29, 29, 0.3); border: 1px solid var(--red);
+    color: #fecaca; border-radius: 10px; padding: 10px 12px;
+    font-size: 12px; font-weight: 600; margin-bottom: 16px; text-align: left;
+  }
+  .submit-btn {
+    width: 100%; padding: 14px; border-radius: 12px;
+    border: 1px solid #ff4d63;
+    background: linear-gradient(135deg, var(--red) 0%, var(--red2) 100%);
+    color: #fff; font-size: 13px; font-weight: 900; letter-spacing: 0.12em;
+    cursor: pointer; box-shadow: 0 8px 24px var(--glow); transition: transform 0.1s;
+  }
+  .submit-btn:active { transform: scale(0.98); }
+  .foot { margin-top: 20px; font-size: 10px; letter-spacing: 0.14em; color: #7a5f65; }
+</style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="logo-wrap">
+      <img src="/static/joyst_logo.png" alt="Joyst Corporation" />
+    </div>
+    <div class="brand-kicker">ACCESS PORTAL</div>
+    <h1>JOYST CORPORATION</h1>
+    <div class="sub">Enter your panel PIN to access the Guild Bot Console</div>
+
+    {% if error %}
+    <div class="err">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/login">
+      <div class="field">
+        <label for="pin">ACCESS PIN</label>
+        <div class="input-wrap">
+          <input id="pin" name="pin" type="password" placeholder="••••" autofocus required />
+          <button type="button" class="toggle-btn" onclick="togglePin()">SHOW</button>
+        </div>
+      </div>
+      <button type="submit" class="submit-btn">UNLOCK DASHBOARD</button>
+    </form>
+
+    <div class="foot">POWERED BY JOYST CORPORATION</div>
+  </div>
+
+  <script>
+    function togglePin() {
+      const i = document.getElementById('pin');
+      const b = document.querySelector('.toggle-btn');
+      if (i.type === 'password') { i.type = 'text'; b.textContent = 'HIDE'; }
+      else { i.type = 'password'; b.textContent = 'SHOW'; }
+    }
+  </script>
+</body>
+</html>

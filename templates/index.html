@@ -3,179 +3,412 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>JOYST CORP — Web Control Panel</title>
+<title>JOYST CORPORATION — Guild Bot Dashboard</title>
 <style>
   :root {
-    --bg: #040406; --card: #0c0608; --card2: #15080c;
-    --border: #450a14; --red: #ff1e38; --glow: rgba(255,30,56,.25);
-    --text: #f7eef0; --muted: #b09399; --green: #4ade80; --amber: #fbbf24;
+    --bg: #040406;
+    --sidebar: #080406;
+    --card: #0d0609;
+    --card2: #15080d;
+    --border: #3d0a14;
+    --red: #ff1e38;
+    --red2: #b90522;
+    --glow: rgba(255, 30, 56, 0.24);
+    --text: #f7eef0;
+    --muted: #b09399;
+    --green: #4ade80;
+    --amber: #fbbf24;
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0; min-height: 100vh; background: radial-gradient(circle at 50% -10%, #3a0712 0%, #090305 45%, #030304 100%);
-    color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    display: flex; justify-content: center; padding: 16px;
+  html, body {
+    margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
-  .shell { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 12px; }
+  .layout {
+    display: flex; min-height: 100vh;
+    background: radial-gradient(circle at 75% 0%, #310610 0%, #090305 40%, #030304 100%);
+  }
+
+  /* Sidebar (Desktop) */
+  .sidebar {
+    width: 245px; background: var(--sidebar); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 22px 16px; flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+  .brand img { width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid var(--red); box-shadow: 0 0 18px var(--glow); object-fit: cover; }
+  .brand-name { font-size: 15px; font-weight: 900; letter-spacing: 0.1em; color: #fff; }
+  .brand-sub { font-size: 9px; font-weight: 800; letter-spacing: 0.18em; color: var(--red); margin-top: 2px; }
+
+  .nav { margin-top: 20px; display: flex; flex-direction: column; gap: 6px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 14px; border-radius: 11px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 12px; font-weight: 800;
+    letter-spacing: 0.08em; cursor: pointer; text-align: left; transition: all 0.15s;
+  }
+  .nav-item:hover { background: rgba(255, 30, 56, 0.07); color: #fff; }
+  .nav-item.active {
+    background: rgba(255, 30, 56, 0.14); border-color: rgba(255, 30, 56, 0.35);
+    color: var(--red); box-shadow: 0 4px 16px rgba(255, 30, 56, 0.1);
+  }
+
+  .logout-btn {
+    width: 100%; padding: 10px; border-radius: 10px;
+    border: 1px solid var(--border); background: #12060a;
+    color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.1em; cursor: pointer;
+  }
+  .logout-btn:hover { border-color: var(--red); color: #fff; }
+
+  /* Main Area */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
   .topbar {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); background: rgba(12,6,8,.9);
+    padding: 16px 24px; border-bottom: 1px solid var(--border);
+    background: rgba(8, 4, 6, 0.75); backdrop-filter: blur(10px);
   }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .brand img { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--red); object-fit: cover; }
-  .title { font-size: 15px; font-weight: 900; letter-spacing: .12em; color: #fff; }
-  .sub { font-size: 9px; font-weight: 800; letter-spacing: .16em; color: var(--red); }
-  .pill { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card2); font-size: 10px; font-weight: 800; color: var(--red); }
-  .pill.live { border-color: #166534; color: var(--green); }
-  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .tab {
-    padding: 9px 4px; border-radius: 10px; border: 1px solid var(--border); background: var(--card);
-    color: var(--muted); font-size: 10px; font-weight: 800; cursor: pointer;
+  .page-title { font-size: 16px; font-weight: 900; letter-spacing: 0.08em; color: #fff; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--card2); font-size: 11px; font-weight: 800; letter-spacing: 0.1em; color: var(--red);
   }
-  .tab.active { color: var(--red); background: rgba(255,30,56,.14); border-color: var(--red); }
+  .status-pill.live { border-color: #166534; color: var(--green); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+  .status-pill.live .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+  .content { flex: 1; padding: 22px 24px; overflow-y: auto; }
   .screen { display: none; }
   .screen.active { display: block; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-  .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-  .mini { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
-  .lbl { font-size: 9px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
-  .val { font-size: 18px; font-weight: 900; color: var(--red); margin-top: 2px; }
+
+  /* KPI Row */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .kpi-lbl { font-size: 10px; font-weight: 800; letter-spacing: 0.14em; color: var(--muted); }
+  .kpi-val { font-size: 26px; font-weight: 900; color: var(--red); margin-top: 4px; }
+
+  /* 2-Column Dashboard Grid */
+  .dash-grid { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 16px; }
+  .card {
+    background: linear-gradient(180deg, rgba(18, 7, 11, 0.96) 0%, rgba(9, 4, 6, 0.98) 100%);
+    border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .card-title { font-size: 12px; font-weight: 900; letter-spacing: 0.14em; color: #fff; text-transform: uppercase; }
+  .card-tag { font-size: 10px; font-weight: 800; color: var(--red); cursor: pointer; }
+
+  .field-lbl { font-size: 10px; font-weight: 800; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 6px; }
   .input, .select {
     width: 100%; background: #050203; color: #fff; border: 1px solid var(--border);
-    border-radius: 10px; padding: 10px 12px; font-size: 14px; font-weight: 700; margin: 5px 0 10px 0; outline: none;
+    border-radius: 10px; padding: 12px 13px; font-size: 14px; font-weight: 700;
+    outline: none; margin-bottom: 14px;
   }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .input:focus, .select:focus { border-color: var(--red); box-shadow: 0 0 0 3px var(--glow); }
+
+  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .btn {
-    border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 11px; font-weight: 900;
-    color: #fff; background: #14070b; cursor: pointer;
+    border: 1px solid var(--border); border-radius: 11px; padding: 13px 12px;
+    font-size: 12px; font-weight: 900; letter-spacing: 0.08em; cursor: pointer;
+    background: #14070b; color: #fff; transition: transform 0.1s, border-color 0.15s;
   }
-  .btn-primary { background: linear-gradient(135deg, #ff1e38, #b90522); border-color: #ff4d63; }
-  .err { display: none; border: 1px solid var(--red); background: rgba(127,29,29,.25); color: #fecaca; padding: 10px; border-radius: 10px; font-size: 11px; margin-bottom: 12px; }
-  .err.show { display: block; }
-  .console { background: #030203; border: 1px solid var(--border); border-radius: 10px; padding: 10px; height: 320px; overflow-y: auto; font-family: monospace; font-size: 11px; }
-  .bot-row { display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 8px; background: #060304; border: 1px solid #2b0910; margin-bottom: 6px; font-family: monospace; font-size: 12px; }
+  .btn:hover { border-color: var(--red); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--red) 0%, var(--red2) 100%);
+    border-color: #ff4d63; box-shadow: 0 4px 18px var(--glow);
+  }
+  .btn-start { border-color: #7f1d1d; background: #1c080d; color: #ff6b7a; }
+  .btn-stop { border-color: #581c28; background: #120609; color: #fca5a5; }
+  .btn-danger { border-color: #3f1018; background: #090406; color: var(--muted); }
+
+  .err-banner {
+    display: none; background: rgba(127, 29, 29, 0.28); border: 1px solid var(--red);
+    color: #fecaca; border-radius: 12px; padding: 11px 14px; font-size: 12px; margin-bottom: 16px;
+  }
+  .err-banner.show { display: block; }
+
+  .console-box {
+    background: #030203; border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; height: 340px; overflow-y: auto; font-family: monospace; font-size: 11.5px; line-height: 1.55;
+  }
+  .l-ok { color: var(--green); }
+  .l-err { color: #ff4d63; }
+  .l-warn { color: var(--amber); }
+  .l-info { color: #cbd5e1; }
+
+  .bot-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 14px; border-radius: 10px; background: #060304;
+    border: 1px solid #2b0910; margin-bottom: 8px;
+  }
+  .bot-name { font-family: monospace; font-size: 13px; font-weight: 700; color: #fff; }
+  .bot-badge { font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 6px; background: #26040b; color: var(--red); border: 1px solid var(--border); }
+
+  .toast {
+    position: fixed; right: 20px; bottom: 20px; z-index: 99;
+    background: #17080d; border: 1px solid var(--red); color: #fff;
+    padding: 10px 16px; border-radius: 10px; font-size: 12px; font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6); display: none;
+  }
+
+  /* Mobile Responsive */
+  .mobile-nav { display: none; }
+  @media (max-width: 860px) {
+    .sidebar { display: none; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .dash-grid { grid-template-columns: 1fr; }
+    .content { padding: 14px 14px 80px 14px; }
+    .mobile-nav {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: #080406; border-top: 1px solid var(--border); padding: 6px;
+    }
+    .m-tab {
+      background: transparent; border: none; color: var(--muted);
+      padding: 8px 4px; font-size: 10px; font-weight: 800; border-radius: 8px; cursor: pointer;
+    }
+    .m-tab.active { color: var(--red); background: rgba(255, 30, 56, 0.14); }
+  }
 </style>
 </head>
 <body>
-<div class="shell">
-  <div class="topbar">
-    <div class="brand">
-      <img src="/static/joyst_logo.png" alt="Joyst" />
-      <div>
-        <div class="title">JOYST CORP</div>
-        <div class="sub">GUILD BOT WEB PANEL</div>
+<div class="layout">
+  <!-- Desktop Sidebar -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <img src="/static/joyst_logo.png" alt="Joyst" />
+        <div>
+          <div class="brand-name">JOYST CORP</div>
+          <div class="brand-sub">GUILD BOT</div>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="nav-item active" onclick="go('command', 'COMMAND CENTER', this)">⚡ COMMAND</button>
+        <button class="nav-item" onclick="go('bots', 'BOT ROSTER', this)">🤖 BOTS</button>
+        <button class="nav-item" onclick="go('stats', 'LIVE TELEMETRY', this)">📊 TELEMETRY</button>
+        <button class="nav-item" onclick="go('console', 'SYSTEM CONSOLE', this)">💻 CONSOLE</button>
       </div>
     </div>
-    <div id="pill" class="pill">READY</div>
-  </div>
+    {% if auth_enabled %}
+    <form method="POST" action="/logout">
+      <button type="submit" class="logout-btn">LOCK / LOGOUT</button>
+    </form>
+    {% endif %}
+  </aside>
 
-  <div class="tabs">
-    <button class="tab active" onclick="go('command', this)">COMMAND</button>
-    <button class="tab" onclick="go('bots', this)">BOTS</button>
-    <button class="tab" onclick="go('stats', this)">STATS</button>
-    <button class="tab" onclick="go('console', this)">CONSOLE</button>
-  </div>
-
-  <div id="err" class="err"></div>
-
-  <div id="scr-command" class="screen active">
-    <div class="strip">
-      <div class="mini"><div class="lbl">BOTS</div><div id="c-acc" class="val">0</div></div>
-      <div class="mini"><div class="lbl">ONLINE</div><div id="c-on" class="val">0</div></div>
-      <div class="mini"><div class="lbl">GROUPS</div><div id="c-grp" class="val">0</div></div>
-    </div>
-    <div class="card">
-      <div class="lbl">GUILD ID</div>
-      <input id="guild" class="input" value="3052698628" />
-      <div class="lbl">SERVER REGION</div>
-      <select id="region" class="select">
-        <option value="IND">IND — India</option><option value="BD">BD — Bangladesh</option>
-        <option value="PK">PK — Pakistan</option><option value="SG">SG — Singapore</option>
-        <option value="BR">BR — Brazil</option><option value="ID">ID — Indonesia</option>
-        <option value="ME">ME — Middle East</option><option value="NA">NA — North America</option>
-      </select>
-      <div class="grid2">
-        <button class="btn btn-primary" onclick="post('/api/create')">CREATE BOTS</button>
-        <button class="btn" onclick="post('/api/start')">START SQUAD</button>
-        <button class="btn" onclick="post('/api/stop')">STOP SQUAD</button>
-        <button class="btn" onclick="post('/api/purge')">PURGE BOTS</button>
+  <!-- Main Workspace -->
+  <div class="main">
+    <div class="topbar">
+      <div id="page-title" class="page-title">COMMAND CENTER</div>
+      <div id="status-pill" class="status-pill">
+        <span class="dot"></span>
+        <span id="status-text">READY</span>
       </div>
     </div>
-  </div>
 
-  <div id="scr-bots" class="screen">
-    <div class="card" id="bots-list">No bots created yet.</div>
-  </div>
+    <div class="content">
+      <div id="err-banner" class="err-banner"></div>
 
-  <div id="scr-stats" class="screen">
-    <div class="grid2">
-      <div class="mini"><div class="lbl">ACCOUNTS</div><div id="s-acc" class="val">0</div></div>
-      <div class="mini"><div class="lbl">ONLINE</div><div id="s-on" class="val">0</div></div>
-      <div class="mini"><div class="lbl">MATCHES STARTED</div><div id="s-st" class="val">0</div></div>
-      <div class="mini"><div class="lbl">COMPLETED</div><div id="s-done" class="val">0</div></div>
-    </div>
-  </div>
+      <!-- SCREEN 1: COMMAND -->
+      <div id="scr-command" class="screen active">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-lbl">BOT ACCOUNTS</div><div id="k-acc" class="kpi-val">0</div></div>
+          <div class="kpi"><div class="kpi-lbl">ONLINE</div><div id="k-on" class="kpi-val">0</div></div>
+          <div class="kpi"><div class="kpi-lbl">MATCHES STARTED</div><div id="k-st" class="kpi-val">0</div></div>
+          <div class="kpi"><div class="kpi-lbl">GROUPS</div><div id="k-grp" class="kpi-val">0</div></div>
+        </div>
 
-  <div id="scr-console" class="screen">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-        <span class="lbl">SYSTEM CONSOLE</span>
-        <span class="lbl" style="color:var(--red);cursor:pointer;" onclick="post('/api/clear_logs')">CLEAR</span>
+        <div class="dash-grid">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">TARGET CONFIGURATION</span>
+              <span id="cfg-reg" class="card-tag">IND</span>
+            </div>
+            <div class="field-lbl">GUILD ID</div>
+            <input id="guild" class="input" value="3052698628" placeholder="Enter Guild ID" />
+            <div class="field-lbl">SERVER REGION</div>
+            <select id="region" class="select">
+              <option value="IND">IND — India</option>
+              <option value="BD">BD — Bangladesh</option>
+              <option value="PK">PK — Pakistan</option>
+              <option value="SG">SG — Singapore</option>
+              <option value="BR">BR — Brazil</option>
+              <option value="ID">ID — Indonesia</option>
+              <option value="ME">ME — Middle East</option>
+              <option value="NA">NA — North America</option>
+              <option value="TH">TH — Thailand</option>
+              <option value="US">US — United States</option>
+              <option value="VN">VN — Vietnam</option>
+              <option value="SAC">SAC — South America</option>
+            </select>
+            <div class="btn-grid">
+              <button class="btn btn-primary" onclick="act('/api/create', 'Creating 4 Joyst bots...')">✦ CREATE BOTS</button>
+              <button class="btn btn-start" onclick="act('/api/start', 'Starting squad...')">▶ START SQUAD</button>
+              <button class="btn btn-stop" onclick="act('/api/stop', 'Stopping squad...')">■ STOP SQUAD</button>
+              <button class="btn btn-danger" onclick="act('/api/purge', 'Purging bots...')">🗑 PURGE BOTS</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">LIVE CONSOLE FEED</span>
+              <div style="display:flex; gap:12px;">
+                <span class="card-tag" onclick="copyLogs()">COPY</span>
+                <span class="card-tag" style="color:var(--muted)" onclick="act('/api/clear_logs', 'Logs cleared')">CLEAR</span>
+              </div>
+            </div>
+            <div id="logs-mini" class="console-box"></div>
+          </div>
+        </div>
       </div>
-      <div id="logs" class="console"></div>
+
+      <!-- SCREEN 2: BOTS -->
+      <div id="scr-bots" class="screen">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">JOYST BOT ROSTER</span>
+            <span id="b-count" class="card-tag">0/4 READY</span>
+          </div>
+          <div id="bots-list" style="font-size:13px; color:var(--muted);">No bots generated yet.</div>
+        </div>
+      </div>
+
+      <!-- SCREEN 3: TELEMETRY -->
+      <div id="scr-stats" class="screen">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-lbl">ACCOUNTS</div><div id="s-acc" class="kpi-val">0</div></div>
+          <div class="kpi"><div class="kpi-lbl">ONLINE</div><div id="s-on" class="kpi-val">0</div></div>
+          <div class="kpi"><div class="kpi-lbl">MATCHES STARTED</div><div id="s-st" class="kpi-val">0</div></div>
+          <div class="kpi"><div class="kpi-lbl">COMPLETED</div><div id="s-done" class="kpi-val">0</div></div>
+          <div class="kpi"><div class="kpi-lbl">GROUPS</div><div id="s-grp" class="kpi-val">0</div></div>
+          <div class="kpi"><div class="kpi-lbl">PENDING</div><div id="s-pend" class="kpi-val">0</div></div>
+        </div>
+      </div>
+
+      <!-- SCREEN 4: FULL CONSOLE -->
+      <div id="scr-console" class="screen">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">FULL SYSTEM CONSOLE</span>
+            <div style="display:flex; gap:12px;">
+              <span class="card-tag" onclick="copyLogs()">COPY</span>
+              <span class="card-tag" style="color:var(--muted)" onclick="act('/api/clear_logs', 'Logs cleared')">CLEAR</span>
+            </div>
+          </div>
+          <div id="logs-full" class="console-box" style="height: calc(100vh - 210px);"></div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
+<!-- Mobile Bottom Nav -->
+<div class="mobile-nav">
+  <button class="m-tab active" onclick="goMobile('command', 'COMMAND CENTER', this)">COMMAND</button>
+  <button class="m-tab" onclick="goMobile('bots', 'BOT ROSTER', this)">BOTS</button>
+  <button class="m-tab" onclick="goMobile('stats', 'LIVE TELEMETRY', this)">STATS</button>
+  <button class="m-tab" onclick="goMobile('console', 'SYSTEM CONSOLE', this)">CONSOLE</button>
+</div>
+
+<div id="toast" class="toast"></div>
+
 <script>
-  const pinRequired = {{ 'true' if pin_required else 'false' }};
-  let pin = localStorage.getItem('joyst_pin') || '';
-  if (pinRequired && !pin) {
-    pin = prompt('Enter Panel PIN:') || '';
-    localStorage.setItem('joyst_pin', pin);
+  let rawLogs = '';
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(window._tt);
+    window._tt = setTimeout(() => { t.style.display = 'none'; }, 2400);
   }
-  function headers() {
-    const h = { 'Content-Type': 'application/json' };
-    if (pin) h['X-Panel-Pin'] = pin;
-    return h;
-  }
-  function go(name, btn) {
+  function go(id, title, btn) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.getElementById('scr-' + name).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('scr-' + id).classList.add('active');
+    document.getElementById('page-title').textContent = title;
     btn.classList.add('active');
   }
-  async function post(url) {
-    await fetch(url, {
-      method: 'POST', headers: headers(),
-      body: JSON.stringify({ guild_id: document.getElementById('guild').value.trim(), region: document.getElementById('region').value })
+  function goMobile(id, title, btn) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.m-tab').forEach(n => n.classList.remove('active'));
+    document.getElementById('scr-' + id).classList.add('active');
+    document.getElementById('page-title').textContent = title;
+    btn.classList.add('active');
+  }
+  document.getElementById('region').addEventListener('change', e => {
+    document.getElementById('cfg-reg').textContent = e.target.value;
+  });
+  async function act(url, msg) {
+    showToast(msg);
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        guild_id: document.getElementById('guild').value.trim(),
+        region: document.getElementById('region').value
+      })
     });
+    if (res.status === 401) { window.location.href = '/login'; return; }
     poll();
+  }
+  function copyLogs() {
+    navigator.clipboard.writeText(rawLogs || '');
+    showToast('Logs copied to clipboard');
+  }
+  function renderLogsHtml(lines) {
+    return lines.map(l => {
+      let c = 'l-info';
+      if (l.includes('SUCCESS')) c = 'l-ok';
+      else if (l.includes('ERROR')) c = 'l-err';
+      else if (l.includes('WARNING') || l.includes('SEARCHING')) c = 'l-warn';
+      return `<div class="${c}">${l.replace(/</g, '&lt;')}</div>`;
+    }).join('');
   }
   async function poll() {
     try {
-      const res = await fetch('/api/state', { headers: headers() });
+      const res = await fetch('/api/state');
+      if (res.status === 401) { window.location.href = '/login'; return; }
       const st = await res.json();
-      const pill = document.getElementById('pill');
-      pill.textContent = st.running ? 'RUNNING' : 'READY';
+      const pill = document.getElementById('status-pill');
+      document.getElementById('status-text').textContent = st.running ? 'RUNNING' : 'READY';
       pill.classList.toggle('live', !!st.running);
-      document.getElementById('c-acc').textContent = st.account_count || 0;
-      document.getElementById('c-on').textContent = st.online || 0;
-      document.getElementById('c-grp').textContent = st.groups_created || 0;
-      document.getElementById('s-acc').textContent = st.account_count || 0;
-      document.getElementById('s-on').textContent = st.online || 0;
-      document.getElementById('s-st').textContent = st.matches_started || 0;
-      document.getElementById('s-done').textContent = st.matches_completed || 0;
-      const err = document.getElementById('err');
-      if (st.last_error) { err.textContent = st.last_error; err.classList.add('show'); } else { err.classList.remove('show'); }
-      const bl = document.getElementById('bots-list');
-      bl.innerHTML = (st.accounts && st.accounts.length) ? st.accounts.map(a => `<div class="bot-row"><span>${a}</span><span style="color:var(--red)">ACTIVE</span></div>`).join('') : 'No bots created yet.';
-      const lg = document.getElementById('logs');
-      lg.innerHTML = (st.logs || []).map(l => `<div>${l.replace(/</g,'&lt;')}</div>`).join('');
-      lg.scrollTop = lg.scrollHeight;
+
+      const vals = {
+        'k-acc': st.account_count || 0, 's-acc': st.account_count || 0,
+        'k-on': st.online || 0, 's-on': st.online || 0,
+        'k-st': st.matches_started || 0, 's-st': st.matches_started || 0,
+        'k-grp': st.groups_created || 0, 's-grp': st.groups_created || 0,
+        's-done': st.matches_completed || 0, 's-pend': st.pending_count || 0
+      };
+      for (const [id, v] of Object.entries(vals)) document.getElementById(id).textContent = v;
+
+      const err = document.getElementById('err-banner');
+      if (st.last_error) { err.textContent = st.last_error; err.classList.add('show'); }
+      else { err.classList.remove('show'); }
+
+      const accs = st.accounts || [];
+      document.getElementById('b-count').textContent = accs.length + '/4 READY';
+      document.getElementById('bots-list').innerHTML = accs.length
+        ? accs.map(a => `<div class="bot-row"><span class="bot-name">${a}</span><span class="bot-badge">ACTIVE</span></div>`).join('')
+        : 'No bots generated yet.';
+
+      const logs = st.logs || [];
+      rawLogs = logs.join('\n');
+      const html = renderLogsHtml(logs);
+      ['logs-mini', 'logs-full'].forEach(id => {
+        const el = document.getElementById(id);
+        const atBottom = (el.scrollHeight - el.scrollTop - el.clientHeight) < 40;
+        el.innerHTML = html || '<div class="l-info">[SYSTEM] Ready.</div>';
+        if (atBottom) el.scrollTop = el.scrollHeight;
+      });
     } catch (e) {}
   }
-  setInterval(poll, 1500);
+  setInterval(poll, 1400);
   poll();
 </script>
 </body>
