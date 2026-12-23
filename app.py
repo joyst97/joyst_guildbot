@@ -3,6 +3,7 @@ import json
 import os
 import secrets
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from flask import Flask, jsonify, redirect, render_template, request, session, url_for
@@ -26,6 +27,7 @@ PANEL_PIN = os.environ.get("PANEL_PIN", "").strip()
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
+_EXECUTOR = ThreadPoolExecutor(max_workers=2)
 
 
 def _is_authed() -> bool:
@@ -72,11 +74,24 @@ def api_state():
     except Exception:
         st = {}
     try:
-        accs = json.loads(android_engine.accounts_json()).get("accounts", [])
+        raw_accs = json.loads(android_engine.accounts_json())
+        if isinstance(raw_accs, dict):
+            raw_accs = raw_accs.get("accounts", [])
+        accs = []
+        for idx, row in enumerate(raw_accs if isinstance(raw_accs, list) else [], start=1):
+            if isinstance(row, dict):
+                name = str(row.get("nickname") or row.get("name") or f"Guest {idx}").strip()
+                uid = str(row.get("uid") or "").strip()
+                accs.append(f"{name} ({uid})" if uid else name)
+            else:
+                accs.append(str(row))
     except Exception:
         accs = []
     try:
-        logs = json.loads(android_engine.logs_json(0, 100)).get("logs", [])
+        raw_logs = json.loads(android_engine.logs_json())
+        if isinstance(raw_logs, dict):
+            raw_logs = raw_logs.get("logs", [])
+        logs = [str(x) for x in (raw_logs if isinstance(raw_logs, list) else [])]
     except Exception:
         logs = []
     st["accounts"] = accs
@@ -92,7 +107,7 @@ def api_create():
     body = request.get_json(silent=True) or {}
     guild_id = str(body.get("guild_id", "")).strip()
     region = str(body.get("region", "IND")).strip() or "IND"
-    android_engine.generate(4, "Joyst", region, guild_id)
+    _EXECUTOR.submit(android_engine.generate, 4, "Joyst", region, guild_id)
     return jsonify({"ok": True})
 
 
@@ -103,7 +118,7 @@ def api_start():
     body = request.get_json(silent=True) or {}
     guild_id = str(body.get("guild_id", "")).strip()
     region = str(body.get("region", "IND")).strip() or "IND"
-    android_engine.start(guild_id, region)
+    _EXECUTOR.submit(android_engine.start, guild_id, region)
     return jsonify({"ok": True})
 
 
@@ -111,7 +126,7 @@ def api_start():
 def api_stop():
     if not _is_authed():
         return jsonify({"ok": False, "error": "Unauthorized"}), 401
-    android_engine.stop()
+    _EXECUTOR.submit(android_engine.stop)
     return jsonify({"ok": True})
 
 
@@ -119,7 +134,7 @@ def api_stop():
 def api_purge():
     if not _is_authed():
         return jsonify({"ok": False, "error": "Unauthorized"}), 401
-    android_engine.delete_all_bots()
+    _EXECUTOR.submit(android_engine.delete_all_bots)
     return jsonify({"ok": True})
 
 

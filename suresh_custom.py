@@ -1,7 +1,7 @@
 '''Joyst Corporation profile customization layer.'''
 import random
 
-NAME_PART = 'JOYST CORP'
+NAME_PART = 'JOYSTCORP'
 NAME_PREFIX_DASH = 'JOYST_'
 DIGITS = '0123456789ABCDEF'
 PASSWORD_PREFIX = 'JOYST_PASS_'
